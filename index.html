@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070604" />
+  <title>ARIYAN VIP ENGINE · Web Console</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-stripes" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="card top-card">
+      <div class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="ag" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f0c94a" />
+              <stop offset="1" stop-color="#38e0d0" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="#0b0f0e" stroke="url(#ag)" stroke-width="2" />
+          <path d="M14 38 32 18l18 20-9-2-9 10-9-10-9 2Z" fill="none" stroke="url(#ag)" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="32" cy="34" r="4" fill="#f0c94a" />
+        </svg>
+      </div>
+
+      <span class="pill pill-gold">VIP ULTRA</span>
+      <span class="pill pill-cyan"><span class="sign-arrow">→]</span> 24/7 ONLINE</span>
+
+      <div class="pro-badge" aria-label="PRO">
+        <span class="pro-ring"></span>
+        <span class="pro-text">PRO</span>
+      </div>
+
+      <span class="run-chip">
+        <span id="runDot" class="dot"></span>
+        <span id="runLabel">Idle</span> · <span id="runTime">00:00</span>
+      </span>
+    </header>
+
+    <section class="card engine-card">
+      <div class="engine-head">
+        <span class="flag">🇧🇩</span>
+        <span class="engine-title">VIP ENGINE · ARIYAN-J5<span class="fade">…</span></span>
+        <span class="flag">🇮🇳</span>
+        <span class="shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2 21 5.5v6c0 5.2-3.9 9-9 10.5-5.1-1.5-9-5.3-9-10.5v-6L12 2Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="engine-timer"><span class="dot dot-green"></span> <span id="engineTime">00:00:00</span></span>
+      </div>
+      <div class="engine-actions">
+        <button class="chip" type="button" data-send="1">Input 1</button>
+        <button class="chip" type="button" data-send="2">Input 2</button>
+        <button class="chip" type="button" id="enterBtn">← Enter</button>
+        <button class="chip" type="button" id="clearBtn">Clear</button>
+        <button class="chip" type="button" id="floatBtn">Floating Window</button>
+      </div>
+    </section>
+
+    <section id="termCard" class="card term-card">
+      <div id="termDrag" class="term-head">
+        <span class="mac-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="term-title">VIP ROYAL LIGHTING</span>
+        <span class="term-online">ONLINE</span>
+        <span class="term-icons" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 5v14" stroke="currentColor" stroke-width="1.6"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+
+      <div id="terminal" class="terminal" role="log" aria-live="polite"></div>
+      <div class="watermark" aria-hidden="true"><span>A9X</span><i></i></div>
+
+      <div class="term-controls">
+        <button id="startBtn" class="ctrl ctrl-start" type="button"><span class="ico">▶</span> START VIP</button>
+        <button id="stopBtn" class="ctrl ctrl-stop" type="button"><span class="ico">■</span> STOP</button>
+        <button id="restartBtn" class="ctrl ctrl-restart" type="button"><span class="ico">⟳</span> RESTART</button>
+      </div>
+
+      <form id="cmdForm" class="cmd-row" autocomplete="off">
+        <span class="prompt" aria-hidden="true">&gt;</span>
+        <input id="cmdInput" name="cmd" type="text" placeholder="Enter command…" autocomplete="off" spellcheck="false" />
+        <button id="sendBtn" class="send" type="submit" aria-label="Send">➤</button>
+      </form>
+    </section>
+
+    <section id="editorCard" class="card editor-card hidden">
+      <div class="editor-head">
+        <div>
+          <p class="eyebrow">PYTHON SOURCE</p>
+          <h2>main.py</h2>
+        </div>
+        <div class="editor-actions">
+          <button id="loadDemoBtn" class="chip" type="button">Load demo</button>
+          <label class="chip file-chip" for="fileInput">Load .py
+            <input id="fileInput" type="file" accept=".py,.txt" hidden />
+          </label>
+          <button id="runCodeBtn" class="chip chip-gold" type="button">▶ Run code</button>
+          <button id="closeEditorBtn" class="chip" type="button">✕</button>
+        </div>
+      </div>
+      <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <p class="editor-note">
+        Runs fully in your browser with <code>Pyodide</code> · no server needed.
+      </p>
+    </section>
+
+    <button id="editorToggle" class="editor-toggle" type="button">&lt;/&gt; Python code</button>
+
+    <footer class="footer">
+      <span>ARIYAN VIP ENGINE · Web Console</span>
+      <span class="muted">static 24/7 hosting · runs in your browser</span>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
