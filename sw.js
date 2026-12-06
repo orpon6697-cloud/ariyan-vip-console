@@ -8,7 +8,7 @@
  * phone data.
  */
 
-const CACHE = 'ariyan-vip-console-v1';
+const CACHE = 'ariyan-vip-console-v2';
 const SHELL = ['./', './index.html', './app.js', './style.css', './favicon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

@@ -2,6 +2,53 @@
 
 const $ = (id) => document.getElementById(id);
 
+/* --------------------------------- auth ---------------------------------- */
+
+const ADMIN_USERNAME = 'PrimeOrpon';
+const ADMIN_PASSWORD = 'PrimeOrpon';
+const VIP_TELEGRAM_URL = 'https://t.me/HG_CHEAT_VIP';
+const VIP_KEY_RE = /^ARIYAN-[A-Z0-9]{4,12}$/;
+
+const LS_USERS_KEY = 'ariyan-static-users';
+const LS_USER_KEY = 'ariyan-static-user';
+const LS_VIP_KEY = 'ariyan-static-vip';
+
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function loadLocalUsers() {
+  const users = readJSON(LS_USERS_KEY, {});
+  return users && typeof users === 'object' ? users : {};
+}
+
+function saveLocalUsers(users) {
+  try {
+    localStorage.setItem(LS_USERS_KEY, JSON.stringify(users));
+  } catch {}
+}
+
+function getStoredUser() {
+  return readJSON(LS_USER_KEY, null);
+}
+
+function setStoredUser(user) {
+  try {
+    if (user) localStorage.setItem(LS_USER_KEY, JSON.stringify(user));
+    else localStorage.removeItem(LS_USER_KEY);
+  } catch {}
+}
+
+function isVipActive() {
+  const v = readJSON(LS_VIP_KEY, null);
+  return Boolean(v && v.active);
+}
+
 /* --------------------------------- state --------------------------------- */
 
 const state = {
@@ -12,6 +59,11 @@ const state = {
   pendingPrompt: null,
   raw: '',
   drag: null,
+  user: null,
+  vip: false,
+  authMode: 'login',
+  loginMode: 'user',
+  plansOpen: false,
 };
 
 let pyodide = null;
@@ -47,6 +99,190 @@ setInterval(() => {
     $('engineTime').textContent = clockHms(Date.now() - state.startedAt);
   }
 }, 1000);
+
+/* ---------------------------------- auth ---------------------------------- */
+
+function openLogin() {
+  const screen = $('loginScreen');
+  if (!screen) return;
+  screen.classList.remove('hidden');
+  const err = $('loginError');
+  if (err) err.textContent = '';
+}
+
+function closeLogin() {
+  const screen = $('loginScreen');
+  if (screen) screen.classList.add('hidden');
+}
+
+function setAuthMode(mode) {
+  state.authMode = mode;
+  const isAdmin = state.loginMode === 'admin';
+  const userField = $('loginUserField');
+  const userLabel = $('loginUserLabel');
+  const userInput = $('loginUser');
+  const btn = $('loginBtn');
+  const regBtn = $('loginRegisterBtn');
+  if (userField) userField.classList.toggle('hidden', isAdmin);
+  if (userLabel) userLabel.textContent = 'Username';
+  if (userInput) {
+    userInput.style.display = isAdmin ? 'none' : '';
+    if (isAdmin) userInput.value = ADMIN_USERNAME;
+    if (!isAdmin && mode === 'login') userInput.value = '';
+  }
+  if (btn) {
+    btn.textContent = state.authMode === 'register' ? 'Create account' : 'Sign In';
+  }
+  if (regBtn) regBtn.textContent = state.authMode === 'register' ? 'Back to Sign In' : 'Create account';
+}
+
+function switchLoginTab(mode) {
+  state.loginMode = mode;
+  state.authMode = 'login';
+  const userTab = $('tabUser');
+  const adminTab = $('tabAdmin');
+  if (userTab) {
+    userTab.classList.add('active');
+    userTab.setAttribute('aria-selected', 'true');
+  }
+  if (adminTab) {
+    adminTab.classList.remove('active');
+    adminTab.setAttribute('aria-selected', 'false');
+  }
+  const title = $('loginTitle');
+  const sub = $('loginSub');
+  const err = $('loginError');
+  if (title) title.textContent = mode === 'admin' ? 'Admin sign in' : 'Welcome back';
+  if (sub) sub.textContent = mode === 'admin' ? 'Restricted access · admin console' : 'Sign in to open the VIP console';
+  if (err) err.textContent = '';
+  setAuthMode('login');
+}
+
+function enterApp(user) {
+  state.user = user;
+  state.vip = user.role === 'admin' || isVipActive();
+  setStoredUser(user);
+  const screen = $('loginScreen');
+  if (screen) screen.classList.add('hidden');
+  const chip = $('userChip');
+  if (chip) {
+    chip.classList.remove('hidden');
+    chip.classList.toggle('vip', Boolean(state.vip));
+  }
+  const nameEl = $('userName');
+  if (nameEl) nameEl.textContent = user.username;
+  const signOut = $('signOutBtn');
+  if (signOut) signOut.classList.remove('hidden');
+}
+
+function signOut() {
+  state.user = null;
+  state.vip = false;
+  setStoredUser(null);
+  try {
+    localStorage.removeItem(LS_VIP_KEY);
+  } catch {}
+  const chip = $('userChip');
+  if (chip) chip.classList.add('hidden');
+  const signOutBtn = $('signOutBtn');
+  if (signOutBtn) signOutBtn.classList.add('hidden');
+  closeLogin();
+}
+
+function openPlans() {
+  const modal = $('plansModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closePlans() {
+  const modal = $('plansModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function canRun() {
+  if (!state.user) return false;
+  if (state.user.role === 'admin') return true;
+  return Boolean(state.vip);
+}
+
+function requireVipAccess() {
+  if (canRun()) return true;
+  if (state.user && state.user.role === 'user') {
+    toast('VIP access required. Buy a VIP plan to start the engine.', true);
+    openPlans();
+    return false;
+  }
+  return false;
+}
+
+function doLogin(event) {
+  if (event) event.preventDefault();
+  const isAdmin = state.loginMode === 'admin';
+  const err = $('loginError');
+  if (err) err.textContent = '';
+  const password = $('loginPassword') ? $('loginPassword').value : '';
+  const adminUserInput = $('loginUser');
+
+  if (isAdmin) {
+    const username = adminUserInput ? adminUserInput.value.trim() : ADMIN_USERNAME;
+    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+      if (err) err.textContent = 'Invalid admin credentials.';
+      return;
+    }
+    enterApp({ username: ADMIN_USERNAME, role: 'admin' });
+    return;
+  }
+
+  const username = ($('loginUser') ? $('loginUser').value : '').trim();
+  const users = loadLocalUsers();
+  const key = username.toLowerCase();
+
+  if (state.authMode === 'register') {
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+      if (err) err.textContent = 'Username must be 3-20 characters (letters, numbers, _).';
+      return;
+    }
+    if (password.length < 4) {
+      if (err) err.textContent = 'Password must be at least 4 characters.';
+      return;
+    }
+    if (key === ADMIN_USERNAME.toLowerCase()) {
+      if (err) err.textContent = 'That username is reserved for the admin.';
+      return;
+    }
+    if (users[key]) {
+      if (err) err.textContent = 'Username already taken.';
+      return;
+    }
+    users[key] = { password, createdAt: Date.now() };
+    saveLocalUsers(users);
+    enterApp({ username, role: 'user' });
+    return;
+  }
+
+  const record = users[key];
+  if (!record || record.password !== password) {
+    if (err) err.textContent = 'Invalid username or password.';
+    return;
+  }
+  enterApp({ username, role: 'user' });
+}
+
+function verifyVipKey(key) {
+  const status = $('vipKeyStatus');
+  if (status) status.textContent = '';
+  const clean = String(key || '').trim().toUpperCase();
+  if (!VIP_KEY_RE.test(clean)) {
+    if (status) status.textContent = 'Invalid VIP key format.';
+    return false;
+  }
+  state.vip = true;
+  try {
+    localStorage.setItem(LS_VIP_KEY, JSON.stringify({ key: clean, active: true, at: Date.now() }));
+  } catch {}
+  if (status) status.textContent = 'VIP key verified — welcome to the VIP side.';
+  return true;
+}
 
 /* ------------------------------ ANSI renderer ----------------------------- */
 
@@ -269,6 +505,7 @@ async function advanceNext() {
 }
 
 async function startDemo() {
+  if (!requireVipAccess()) return;
   if (!state.ready) {
     toast('Loading Python runtime…');
     try {
@@ -409,6 +646,27 @@ function bind() {
     await startDemo();
   });
 
+  const loginForm = $('loginForm');
+  if (loginForm) loginForm.addEventListener('submit', doLogin);
+  $('loginRegisterBtn').addEventListener('click', () => {
+    state.authMode = state.authMode === 'register' ? 'login' : 'register';
+    setAuthMode(state.authMode);
+  });
+  $('loginClose').addEventListener('click', closeLogin);
+  $('tabUser').addEventListener('click', () => switchLoginTab('user'));
+  $('tabAdmin').addEventListener('click', () => switchLoginTab('admin'));
+  $('togglePassword').addEventListener('click', () => {
+    const input = $('loginPassword');
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+  });
+  $('plansBtn').addEventListener('click', openPlans);
+  $('plansClose').addEventListener('click', closePlans);
+  $('vipKeyBtn').addEventListener('click', () => {
+    if (verifyVipKey($('vipKey') ? $('vipKey').value : '')) closePlans();
+  });
+  $('signOutBtn').addEventListener('click', signOut);
+
   $('cmdForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const input = $('cmdInput');
@@ -479,9 +737,21 @@ document.addEventListener('DOMContentLoaded', () => {
   $('codeEditor').value = localStorage.getItem('ariyan-static-code') || DEMO_CODE;
   setRunning(false);
   paint();
+
+  const storedUser = getStoredUser();
+  if (storedUser) {
+    enterApp(storedUser);
+  } else {
+    openLogin();
+  }
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  // Preload the Python runtime in the background.
-  ensurePyodide().catch(() => {});
+
+  const storedVip = isVipActive();
+  if (storedUser) {
+    // Preload the Python runtime in the background after sign-in.
+    ensurePyodide().catch(() => {});
+  }
 });

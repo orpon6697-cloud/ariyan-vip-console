@@ -617,6 +617,172 @@ code { font-family: var(--mono); color: var(--cyan); font-size: 0.94em; }
 .toast.error { border-color: rgba(255, 91, 110, 0.5); color: #ffd7dc; }
 .toast.hidden { display: none; }
 
+/* --------------------------------- login ---------------------------------- */
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background:
+    radial-gradient(900px 520px at 50% -12%, rgba(240, 201, 74, 0.09), transparent 60%),
+    radial-gradient(820px 520px at 50% 112%, rgba(56, 224, 208, 0.08), transparent 60%),
+    rgba(4, 4, 2, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.login-screen.hidden { display: none; }
+
+.login-card {
+  width: min(400px, 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 35%),
+    linear-gradient(180deg, #14120b, #0a0906);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px 18px 16px;
+  box-shadow: var(--shadow), 0 0 70px rgba(240, 201, 74, 0.07);
+  display: grid;
+  gap: 9px;
+}
+
+.login-logo { width: 60px; height: 60px; margin: 0 auto; }
+.login-logo svg { width: 100%; height: 100%; display: block; }
+
+.login-card h2 { margin: 0; font-size: 21px; letter-spacing: 0.02em; }
+.login-card .muted { margin: 0; font-size: 11.5px; }
+
+.login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  background: rgba(5, 6, 4, 0.85);
+  border: 1px solid rgba(240, 201, 74, 0.2);
+  padding: 4px;
+  border-radius: 12px;
+}
+.login-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.login-tab.active {
+  background: linear-gradient(135deg, #f7dc7d, #d9ae3a);
+  color: #171407;
+}
+
+.input {
+  width: 100%;
+  background: rgba(5, 6, 4, 0.85);
+  border: 1px solid rgba(240, 201, 74, 0.28);
+  border-radius: 11px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  font-family: var(--sans);
+}
+.input:focus { border-color: rgba(240, 201, 74, 0.65); box-shadow: 0 0 0 3px rgba(240, 201, 74, 0.08); }
+.input-wrap .input { border: 0; background: transparent; padding: 8px 12px; box-shadow: none; }
+.input-wrap:focus-within { border-color: rgba(240, 201, 74, 0.65); }
+
+.btn-ghost {
+  border: 1px solid rgba(56, 224, 208, 0.35);
+  background: rgba(56, 224, 208, 0.05);
+  color: var(--cyan);
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-weight: 800;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.btn-ghost:hover { background: rgba(56, 224, 208, 0.1); }
+
+.login-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px dashed rgba(240, 201, 74, 0.22);
+  padding-top: 10px;
+}
+
+/* --------------------------------- plans ---------------------------------- */
+
+.plans-card { width: min(460px, 100%); }
+.plans-list { display: grid; gap: 10px; margin: 12px 0; }
+.plan-card {
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px;
+  background: rgba(5, 6, 4, 0.6);
+  display: grid;
+  gap: 7px;
+}
+.plan-card.featured {
+  border-color: rgba(240, 201, 74, 0.55);
+  background: linear-gradient(180deg, rgba(240, 201, 74, 0.08), rgba(5, 6, 4, 0.6));
+  box-shadow: 0 0 34px rgba(240, 201, 74, 0.08);
+}
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-name { font-weight: 900; letter-spacing: 0.08em; font-size: 12px; text-transform: uppercase; color: var(--gold); }
+.plan-price { font-family: var(--mono); color: var(--cyan); font-weight: 700; font-size: 13px; }
+.plan-feats { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.plan-feats li { font-size: 11px; color: var(--muted); padding-left: 15px; position: relative; }
+.plan-feats li::before { content: "✦"; position: absolute; left: 0; color: var(--gold); font-size: 9px; top: 1px; }
+.plan-card .btn-gold { margin-top: 4px; }
+.vip-key-row { display: flex; gap: 8px; }
+.vip-key-row .input { flex: 1; font-family: var(--mono); font-size: 12px; }
+.btn-telegram { display: block; text-align: center; text-decoration: none; }
+.btn-telegram {
+  border: 1px solid rgba(240, 201, 74, 0.42);
+  background: rgba(240, 201, 74, 0.04);
+  color: var(--gold);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  font-family: var(--sans);
+  text-align: center;
+  display: block;
+}
+.btn-telegram:hover { background: rgba(240, 201, 74, 0.1); }
+
+/* --------------------------------- user chip ------------------------------- */
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(240, 201, 74, 0.42);
+  background: rgba(240, 201, 74, 0.05);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.user-chip.vip { border-color: rgba(62, 240, 122, 0.5); background: rgba(62, 240, 122, 0.06); color: var(--green); }
+
 /* ------------------------------ floating mode ----------------------------- */
 
 .term-card.floating {
