@@ -1,0 +1,19 @@
+{
+  "name": "ARIYAN VIP ENGINE Console",
+  "short_name": "VIP Console",
+  "description": "Python console that runs fully in your browser. Works offline after the first load.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070604",
+  "theme_color": "#070604",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

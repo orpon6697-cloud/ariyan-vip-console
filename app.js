@@ -108,6 +108,17 @@ function append(text) {
   state.raw += text;
   if (state.raw.length > 400_000) state.raw = state.raw.slice(-300_000);
   paint();
+  saveRaw();
+}
+
+let saveTimer = null;
+function saveRaw() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem('ariyan-static-term', state.raw.slice(-150_000));
+    } catch {}
+  }, 400);
 }
 
 /* ------------------------------ run state -------------------------------- */
@@ -419,6 +430,9 @@ function bind() {
 
   $('clearBtn').addEventListener('click', () => {
     state.raw = '';
+    try {
+      localStorage.removeItem('ariyan-static-term');
+    } catch {}
     paint();
   });
 
@@ -459,9 +473,15 @@ function bind() {
 
 document.addEventListener('DOMContentLoaded', () => {
   bind();
+  try {
+    state.raw = localStorage.getItem('ariyan-static-term') || '';
+  } catch {}
   $('codeEditor').value = localStorage.getItem('ariyan-static-code') || DEMO_CODE;
   setRunning(false);
   paint();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   // Preload the Python runtime in the background.
   ensurePyodide().catch(() => {});
 });
