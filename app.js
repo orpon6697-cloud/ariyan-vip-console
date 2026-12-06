@@ -221,8 +221,8 @@ async function ensurePyodide() {
   append('\x1b[90m[*] Loading Python runtime (Pyodide)…\x1b[0m\n');
   try {
     pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
-    pyodide.setStdout({ batched: (text) => append(text) });
-    pyodide.setStderr({ batched: (text) => append('\x1b[31m' + text + '\x1b[0m') });
+    pyodide.setStdout({ batched: (text) => append(text + '\n') });
+    pyodide.setStderr({ batched: (text) => append('\x1b[31m' + text + '\x1b[0m\n') });
     pyodide.runPython(DEMO_CODE);
     state.ready = true;
     append('\x1b[32m[+] Python runtime ready.\x1b[0m\n');
