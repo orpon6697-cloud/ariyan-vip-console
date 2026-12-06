@@ -663,6 +663,11 @@ function bind() {
   $('plansBtn').addEventListener('click', openPlans);
   $('plansClose').addEventListener('click', closePlans);
   $('vipKeyBtn').addEventListener('click', () => {
+    if (!state.user) {
+      openLogin();
+      toast('Sign in or create an account first.', true);
+      return;
+    }
     if (verifyVipKey($('vipKey') ? $('vipKey').value : '')) closePlans();
   });
   $('signOutBtn').addEventListener('click', signOut);
