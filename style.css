@@ -578,6 +578,8 @@ code { font-family: var(--mono); color: var(--cyan); font-size: 0.94em; }
 }
 
 .btn-gold {
+  position: relative;
+  overflow: hidden;
   border: 0;
   border-radius: 11px;
   padding: 11px 14px;
@@ -589,7 +591,20 @@ code { font-family: var(--mono); color: var(--cyan); font-size: 0.94em; }
   color: #171407;
   font-family: var(--sans);
 }
-.btn-gold:hover { filter: brightness(1.06); }
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -90%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.btn-gold:hover::after { left: 140%; }
+.btn-gold:hover { filter: brightness(1.07); }
 .btn-gold:disabled { opacity: 0.55; cursor: wait; }
 .btn-block { width: 100%; }
 
@@ -633,22 +648,59 @@ code { font-family: var(--mono); color: var(--cyan); font-size: 0.94em; }
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
+.login-screen::before,
+.login-screen::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+.login-screen::before {
+  width: 440px;
+  height: 440px;
+  top: -150px;
+  left: -130px;
+  background: radial-gradient(circle, rgba(240, 201, 74, 0.16), transparent 65%);
+  animation: aurora 16s ease-in-out infinite;
+}
+.login-screen::after {
+  width: 480px;
+  height: 480px;
+  bottom: -170px;
+  right: -150px;
+  background: radial-gradient(circle, rgba(56, 224, 208, 0.13), transparent 65%);
+  animation: aurora 20s ease-in-out infinite reverse;
+}
+@keyframes aurora {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(34px, -22px, 0) scale(1.08); }
+}
 .login-screen.hidden { display: none; }
 
 .login-card {
   width: min(400px, 100%);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 35%),
-    linear-gradient(180deg, #14120b, #0a0906);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%),
+    linear-gradient(180deg, rgba(20, 18, 11, 0.92), rgba(10, 9, 6, 0.95));
   border: 1px solid var(--border);
   border-radius: 22px;
-  padding: 20px 18px 16px;
-  box-shadow: var(--shadow), 0 0 70px rgba(240, 201, 74, 0.07);
+  padding: 22px 18px 16px;
+  box-shadow: var(--shadow), 0 0 80px rgba(240, 201, 74, 0.08);
   display: grid;
   gap: 9px;
+  animation: loginIn 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes loginIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
-.login-logo { width: 60px; height: 60px; margin: 0 auto; }
+.login-logo { width: 60px; height: 60px; margin: 0 auto; animation: logoPulse 4.5s ease-in-out infinite; }
+@keyframes logoPulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(240, 201, 74, 0.35)); }
+  50% { filter: drop-shadow(0 0 20px rgba(56, 224, 208, 0.5)); }
+}
 .login-logo svg { width: 100%; height: 100%; display: block; }
 
 .login-card h2 { margin: 0; font-size: 21px; letter-spacing: 0.02em; }
@@ -733,12 +785,15 @@ code { font-family: var(--mono); color: var(--cyan); font-size: 0.94em; }
   background: rgba(5, 6, 4, 0.6);
   display: grid;
   gap: 7px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
+.plan-card:hover { transform: translateY(-2px); border-color: rgba(240, 201, 74, 0.4); box-shadow: var(--shadow); }
 .plan-card.featured {
   border-color: rgba(240, 201, 74, 0.55);
   background: linear-gradient(180deg, rgba(240, 201, 74, 0.08), rgba(5, 6, 4, 0.6));
   box-shadow: 0 0 34px rgba(240, 201, 74, 0.08);
 }
+.plan-card.featured:hover { box-shadow: var(--shadow), 0 0 46px rgba(240, 201, 74, 0.16); }
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .plan-name { font-weight: 900; letter-spacing: 0.08em; font-size: 12px; text-transform: uppercase; color: var(--gold); }
 .plan-price { font-family: var(--mono); color: var(--cyan); font-weight: 700; font-size: 13px; }
